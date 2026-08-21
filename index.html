@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Product Research Dashboard</title>
+    <style>
+        /* Premium UI Colors and Base Styles */
+        :root {
+            --primary-color: #1663C7;
+            --primary-hover: #104891;
+            --background-color: #F4F7F6;
+            --card-bg: #FFFFFF;
+            --text-main: #242424;
+            --text-muted: #545454;
+            --success-color: #16C72E;
+            --success-bg: #D1FAF0;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar (Form Section for Adding New Products) */
+        .sidebar {
+            width: 360px;
+            background-color: var(--card-bg);
+            padding: 35px 25px;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.04);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 22px;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--background-color);
+            padding-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1.5px solid #e4e4e4;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            color: var(--text-main);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(22, 99, 199, 0.1);
+        }
+
+        /* File Upload Customization (Premium Look) */
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-upload-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .btn-upload {
+            background-color: #fafafa;
+            color: var(--text-main);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            border: 2px dashed #b4b4b4;
+            display: block;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-upload:hover {
+            background-color: #f0f0f0;
+            border-color: var(--primary-color);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            margin-top: 15px;
+            box-shadow: 0 4px 10px rgba(22, 99, 199, 0.2);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+        
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        /* Main Content Area (Product Grid) */
+        .main-content {
+            flex: 1;
+            padding: 40px 50px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background-color: var(--card-bg);
+            padding: 20px 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .category-filter {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1.5px solid #ddd;
+            font-size: 15px;
+            background-color: var(--card-bg);
+            outline: none;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--primary-color);
+        }
+
+        /* Product Grid and Cards */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 240px;
+            object-fit: contain;
+            background-color: #ffffff;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 15px;
+        }
+
+        .product-details {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background-color: #e4e4e4;
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            align-self: flex-start;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Specific Colors for Categories */
+        .category-badge.home-kitchen { background-color: var(--success-bg); color: #0A5C49; }
+        .category-badge.electronics { background-color: #D1E3FA; color: #104891; }
+        .category-badge.fashion { background-color: #FAD1E6; color: #911051; }
+        .category-badge.beauty { background-color: #f4dc9c; color: #5c460a; }
+
+        .product-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            line-height: 1.4;
+            color: var(--text-main);
+        }
+
+        /* Sales Note Required by User */
+        .sales-note {
+            background-color: #f9fdfa;
+            border: 1px solid #e0f5e5;
+            border-left: 5px solid var(--success-color);
+            padding: 12px 15px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            margin-top: auto; /* Push to bottom of card */
+        }
+
+        .sales-note span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .sales-note strong {
+            color: var(--success-color);
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(232, 58, 48, 0.9);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s, background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-btn:hover {
+            background: #c71f16;
+        }
+
+        .product-card:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .empty-state h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar (Form for adding new products) -->
+    <div class="sidebar">
+        <h2>Add New Product</h2>
+        <form id="productForm">
+            
+            <div class="form-group">
+                <label for="productImage">Upload Product Photo</label>
+                <div class="file-upload-wrapper">
+                    <div class="btn-upload" id="uploadText">Choose a Photo</div>
+                    <input type="file" id="productImage" accept="image/*" required onchange="updateFileName()">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="productName">Product Name</label>
+                <input type="text" id="productName" placeholder="e.g., Premium Steel Cookware" required>
+            </div>
+
+            <div class="form-group">
+                <label for="productCategory">Category</label>
+                <select id="productCategory" required>
+                    <option value="" disabled selected>Which category to add to?</option>
+                    <option value="Home Kitchen">Home Kitchen</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Beauty">Beauty & Skincare</option>
+                    <option value="Others">Others</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="monthlySales">Amazon/Flipkart Monthly Sales</label>
+                <input type="number" id="monthlySales" placeholder="e.g., 2500" required min="0">
+            </div>
+
+            <button type="submit" class="btn-submit">Upload to Site</button>
+        </form>
+    </div>
+
+    <!-- Main Content (Product Grid Display) -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Winning Product Catalog</h1>
+            
+            <!-- Filter by Category -->
+            <select class="category-filter" id="filterCategory" onchange="renderProducts()">
+                <option value="All">View All Categories</option>
+                <option value="Home Kitchen">Home Kitchen Only</option>
+                <option value="Electronics">Electronics Only</option>
+                <option value="Fashion">Fashion Only</option>
+                <option value="Beauty">Beauty & Skincare Only</option>
+                <option value="Others">Others</option>
+            </select>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <!-- Uploaded products will be displayed here -->
+        </div>
+    </div>
+
+    <script>
+        // Display the file name on the form when a photo is uploaded
+        function updateFileName() {
+            const input = document.getElementById('productImage');
+            const uploadText = document.getElementById('uploadText');
+            if(input.files && input.files[0]) {
+                uploadText.textContent = input.files[0].name;
+                uploadText.style.borderColor = "var(--primary-color)";
+                uploadText.style.backgroundColor = "#D1E3FA";
+                uploadText.style.color = "#104891";
+            }
+        }
+
+        // Fetch previously saved data from the browser's Local Storage
+        let products = JSON.parse(localStorage.getItem('winningProducts')) || [];
+
+        // Actions to perform when the form is submitted
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const imageFile = document.getElementById('productImage').files[0];
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const sales = document.getElementById('monthlySales').value;
+
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const base64Image = event.target.result;
+                    
+                    const newProduct = {
+                        id: Date.now(),
+                        image: base64Image,
+                        name: name,
+                        category: category,
+                        sales: sales
+                    };
+
+                    // Add the new product to the list and save it in Local Storage
+                    products.push(newProduct);
+                    localStorage.setItem('winningProducts', JSON.stringify(products));
+                    
+                    // Reset the form
+                    document.getElementById('productForm').reset();
+                    document.getElementById('uploadText').textContent = "Choose a Photo";
+                    document.getElementById('uploadText').style.backgroundColor = "#fafafa";
+                    document.getElementById('uploadText').style.borderColor = "#b4b4b4";
+                    document.getElementById('uploadText').style.color = "var(--text-main)";
+                    
+                    renderProducts();
+                };
+                // Convert the image to Base64 format (for saving without a database)
+                reader.readAsDataURL(imageFile);
+            }
+        });
+
+        // Change the label color depending on the category
+        function getCategoryClass(category) {
+            if(category === 'Home Kitchen') return 'home-kitchen';
+            if(category === 'Electronics') return 'electronics';
+            if(category === 'Fashion') return 'fashion';
+            if(category === 'Beauty') return 'beauty';
+            return '';
+        }
+
+        // Delete an unwanted product
+        function deleteProduct(id) {
+            if(confirm("Are you sure you want to remove this product from the site?")) {
+                products = products.filter(product => product.id !== id);
+                localStorage.setItem('winningProducts', JSON.stringify(products));
+                renderProducts();
+            }
+        }
+
+        // Display products on the screen (Grid Format)
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            const filterValue = document.getElementById('filterCategory').value;
+            grid.innerHTML = ''; // Clear current display
+
+            // Filter products based on the category selected by the user
+            const filteredProducts = filterValue === 'All' 
+                ? products 
+                : products.filter(p => p.category === filterValue);
+
+            if (filteredProducts.length === 0) {
+                grid.innerHTML = `<div class="empty-state">
+                    <h3>No products available in this category.</h3>
+                    <p>Add new products using the form on the left.</p>
+                </div>`;
+                return;
+            }
+
+            // Create an HTML card for each product
+            filteredProducts.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                // Format sales numbers beautifully with commas (e.g., 2,500)
+                const formattedSales = Number(product.sales).toLocaleString('en-IN');
+                
+                card.innerHTML = `
+                    <button class="delete-btn" onclick="deleteProduct(${product.id})" title="Remove">✕</button>
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-details">
+                        <span class="category-badge ${getCategoryClass(product.category)}">${product.category}</span>
+                        <h3 class="product-title">${product.name}</h3>
+                        
+                        <!-- Sales Note (User's requirement) -->
+                        <div class="sales-note">
+                            <span>Monthly Sales (Amazon/Flipkart):</span>
+                            <strong>${formattedSales}+ sold</strong>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Display products as soon as the website is opened
+        window.onload = renderProducts;
+    </script>
+</body>
+</html>
